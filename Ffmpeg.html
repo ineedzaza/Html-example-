@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FFmpeg Frei0r Effects Demo</title>
+<style>
+  body { font-family: Arial, sans-serif; padding: 20px; }
+  video, img { max-width: 100%; margin: 10px 0; }
+  select, input, button { margin: 5px 0; }
+</style>
+</head>
+<body>
+
+<h1>FFmpeg Frei0r Effects Demo</h1>
+
+<label>Select Video:</label>
+<input type="file" id="videoInput" accept="video/*"><br>
+
+<label>Select Image (optional overlay):</label>
+<input type="file" id="imageInput" accept="image/*"><br>
+
+<label>Choose Effect:</label>
+<select id="effectSelect">
+  <option value="0">Brightness & Contrast</option>
+  <option value="1">Blur</option>
+  <option value="2">Color Balance</option>
+  <option value="3">Edge Detect</option>
+  <option value="4">Invert</option>
+  <option value="5">Noise</option>
+  <option value="6">Sharpen</option>
+  <option value="7">Sobel</option>
+  <option value="8">Swirl</option>
+  <option value="9">Glow</option>
+  <option value="10">Old Movie</option>
+  <option value="11">Wave</option>
+  <option value="12">Mirror</option>
+  <option value="13">Lens Distortion</option>
+  <option value="14">Zoom Blur</option>
+  <option value="15">Vignette</option>
+  <option value="16">Posterize</option>
+  <option value="17">Pixelate</option>
+  <option value="18">Kaleidoscope</option>
+  <option value="19">Cartoon</option>
+  <option value="20">Motion Blur</option>
+  <option value="21">Emboss</option>
+  <option value="22">Grayscale</option>
+  <option value="23">Sepia</option>
+  <option value="24">Edge Enhance</option>
+  <option value="25">Solarize</option>
+  <option value="26">Ripple</option>
+  <option value="27">Film Grain</option>
+  <option value="28">Swirl2</option>
+  <option value="29">Lens Flare</option>
+</select><br>
+
+<button id="processBtn">Process Video</button>
+
+<h2>Preview</h2>
+<video id="videoPreview" controls></video><br>
+<img id="imagePreview">
+
+<script>
+const videoInput = document.getElementById('videoInput');
+const imageInput = document.getElementById('imageInput');
+const videoPreview = document.getElementById('videoPreview');
+const imagePreview = document.getElementById('imagePreview');
+
+videoInput.addEventListener('change', () => {
+  const file = videoInput.files[0];
+  if(file){
+    videoPreview.src = URL.createObjectURL(file);
+  }
+});
+
+imageInput.addEventListener('change', () => {
+  const file = imageInput.files[0];
+  if(file){
+    imagePreview.src = URL.createObjectURL(file);
+  }
+});
+
+document.getElementById('processBtn').addEventListener('click', () => {
+  const videoFile = videoInput.files[0];
+  const imageFile = imageInput.files[0];
+  const effectId = document.getElementById('effectSelect').value;
+
+  if(!videoFile){
+    alert("Please select a video first!");
+    return;
+  }
+
+  // Prepare FormData for backend
+  const formData = new FormData();
+  formData.append('video', videoFile);
+  if(imageFile) formData.append('image', imageFile);
+  formData.append('effect', effectId);
+
+  fetch('/process-video', {  // your backend route
+    method: 'POST',
+    body: formData
+  })
+  .then(res => res.blob())
+  .then(blob => {
+    videoPreview.src = URL.createObjectURL(blob);
+  })
+  .catch(err => console.error(err));
+});
+</script>
+
+</body>
+</html>
